@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Simulador de prioridade Anaconda</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #18363c;
+      --muted: #496269;
+      --border: #cbdcda;
+      --paper: #f1f7f5;
+      --accent: #086668;
+      --dark: #143d43;
+      font-family: "Segoe UI", "Trebuchet MS", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--paper); color: var(--ink); }
+    .page { max-width: 1160px; margin: auto; padding: 30px 28px 54px; }
+    .topbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+    .brand { display: flex; align-items: center; gap: 10px; font-size: .78rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+    .brand-mark { width: 25px; height: 25px; display: grid; place-items: center; border: 2px solid var(--accent); border-radius: 7px; color: var(--accent); font-size: .88rem; line-height: 1; }
+    .local { color: var(--muted); font-size: .8rem; font-weight: 600; }
+    .intro { max-width: 750px; margin: 58px 0 30px; }
+    .eyebrow { margin: 0 0 12px; color: var(--accent); font-size: .76rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+    h1 { margin: 0; max-width: 680px; font-family: Georgia, "Times New Roman", serif; font-size: clamp(2.4rem, 5vw, 4.2rem); font-weight: 400; letter-spacing: -.04em; line-height: 1.04; }
+    .intro p:last-child { max-width: 640px; margin: 17px 0 0; color: var(--muted); font-size: 1.06rem; line-height: 1.6; }
+    .workspace { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(300px, .85fr); align-items: start; gap: 20px; }
+    .controls, .result { border-radius: 18px; }
+    .controls { padding: 28px 30px 12px; border: 1px solid var(--border); background: #fff; box-shadow: 0 10px 30px rgba(24, 54, 60, .05); }
+    .section-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+    h2 { margin: 0; font-size: 1.2rem; }
+    .scale-caption { color: var(--muted); font-size: .8rem; }
+    .factor { padding: 23px 0 19px; border-bottom: 1px solid #e2ecea; }
+    .factor:last-child { border-bottom: 0; }
+    .factor-heading { display: flex; justify-content: space-between; align-items: baseline; gap: 15px; }
+    .factor label { font-size: 1rem; font-weight: 750; }
+    .factor-value { min-width: 3ch; color: var(--accent); text-align: right; font-size: 1.2rem; font-weight: 750; font-variant-numeric: tabular-nums; }
+    .factor p { margin: 7px 0 4px; color: var(--muted); font-size: .88rem; line-height: 1.5; }
+    input[type="range"] { display: block; width: 100%; min-height: 44px; margin: 6px 0 0; accent-color: var(--accent); cursor: pointer; }
+    input[type="range"]:focus-visible { outline: 3px solid #07575b; outline-offset: 3px; border-radius: 6px; }
+    .range-scale { display: flex; justify-content: space-between; gap: 10px; color: var(--muted); font-size: .75rem; }
+    .result { padding: 30px; background: var(--dark); color: #fff; box-shadow: 0 14px 30px rgba(20, 61, 67, .15); }
+    .result-label { margin: 0; color: #bce0db; font-size: .75rem; font-weight: 800; letter-spacing: .11em; text-transform: uppercase; }
+    .score { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; margin: 18px 0 4px; font-variant-numeric: tabular-nums; line-height: 1; }
+    .score-number { font-size: clamp(3.8rem, 7vw, 5.7rem); font-weight: 700; letter-spacing: -.06em; }
+    .score-unit { color: #d0e9e5; font-size: 1.15rem; }
+    .meter { height: 8px; margin: 23px 0 14px; overflow: hidden; border-radius: 99px; background: #3a6266; }
+    .meter span { display: block; width: 50%; height: 100%; border-radius: inherit; background: #80d9c4; }
+    .result-note { margin: 0; color: #d9edeb; font-size: .9rem; line-height: 1.55; }
+    .breakdown-title { margin: 31px 0 8px; padding-top: 23px; border-top: 1px solid #527479; font-size: .95rem; }
+    .breakdown-intro { margin: 0 0 13px; color: #d9edeb; font-size: .82rem; line-height: 1.5; }
+    dl { margin: 0; }
+    .breakdown-row { display: flex; justify-content: space-between; gap: 14px; padding: 10px 0; font-size: .88rem; }
+    dt { color: #e7f3f1; }
+    dt span, .points { color: #c2e0dc; font-size: .78rem; }
+    dd { margin: 0; white-space: nowrap; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .explanation { margin: 20px 0 0; padding: 20px 24px; border: 1px solid var(--border); border-radius: 14px; background: #e6f1ef; }
+    .explanation h2 { margin-bottom: 7px; font-size: 1rem; }
+    .explanation p { max-width: 940px; margin: 0; color: var(--muted); font-size: .9rem; line-height: 1.6; }
+    .formula { display: block; margin-top: 7px; color: var(--ink); font-variant-numeric: tabular-nums; }
+    noscript { display: block; margin-top: 16px; padding: 12px; border: 2px solid #8b4e17; border-radius: 8px; background: #fff3df; color: #5a3009; }
+    @media (max-width: 760px) {
+      .page { padding: 22px 18px 38px; }
+      .intro { margin-top: 42px; }
+      .workspace { grid-template-columns: 1fr; }
+      .controls, .result { padding: 24px 22px; }
+      .score-number { font-size: 4.2rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="topbar">
+      <div class="brand"><span class="brand-mark" aria-hidden="true">A</span> Anaconda <span aria-hidden="true">/</span> Simulador</div>
+      <span class="local">Funciona offline</span>
+    </header>
+
+    <main>
+      <div class="intro">
+        <p class="eyebrow">Priorização de revisão</p>
+        <h1>O que merece atenção primeiro?</h1>
+        <p>Explore como quatro fatores influenciam a ordem de revisão. Ajuste os controles para comparar cenários.</p>
+      </div>
+
+      <noscript>Ative o JavaScript para calcular a pontuação ao ajustar os controles.</noscript>
+
+      <div class="workspace">
+        <section class="controls" aria-labelledby="fatores-titulo">
+          <div class="section-head">
+            <h2 id="fatores-titulo">Ajuste o cenário</h2>
+            <span class="scale-caption">Escala de 0 a 100</span>
+          </div>
+
+          <div class="factor">
+            <div class="factor-heading">
+              <label for="criticidade">Criticidade</label>
+              <span class="factor-value" id="valor-criticidade" aria-hidden="true">50</span>
+            </div>
+            <p id="ajuda-criticidade">Quanto maior o impacto de um problema, maior a pontuação.</p>
+            <input id="criticidade" type="range" min="0" max="100" step="1" value="50" aria-describedby="ajuda-criticidade">
+            <div class="range-scale" aria-hidden="true"><span>0 · Menor</span><span>100 · Maior</span></div>
+          </div>
+
+          <div class="factor">
+            <div class="factor-heading">
+              <label for="complexidade">Complexidade</label>
+              <span class="factor-value" id="valor-complexidade" aria-hidden="true">50</span>
+            </div>
+            <p id="ajuda-complexidade">Quanto mais complexo de entender e revisar, maior a pontuação.</p>
+            <input id="complexidade" type="range" min="0" max="100" step="1" value="50" aria-describedby="ajuda-complexidade">
+            <div class="range-scale" aria-hidden="true"><span>0 · Menor</span><span>100 · Maior</span></div>
+          </div>
+
+          <div class="factor">
+            <div class="factor-heading">
+              <label for="cobertura">Cobertura anterior</label>
+              <span class="factor-value" id="valor-cobertura" aria-hidden="true">50</span>
+            </div>
+            <p id="ajuda-cobertura">Quanto menos já foi revisado, maior a pontuação.</p>
+            <input id="cobertura" type="range" min="0" max="100" step="1" value="50" aria-describedby="ajuda-cobertura">
+            <div class="range-scale" aria-hidden="true"><span>0 · Menor</span><span>100 · Maior</span></div>
+          </div>
+
+          <div class="factor">
+            <div class="factor-heading">
+              <label for="custo">Custo</label>
+              <span class="factor-value" id="valor-custo" aria-hidden="true">50</span>
+            </div>
+            <p id="ajuda-custo">Quanto menor o esforço estimado de revisão, maior a pontuação.</p>
+            <input id="custo" type="range" min="0" max="100" step="1" value="50" aria-describedby="ajuda-custo">
+            <div class="range-scale" aria-hidden="true"><span>0 · Menor</span><span>100 · Maior</span></div>
+          </div>
+        </section>
+
+        <aside class="result" aria-labelledby="resultado-titulo">
+          <h2 class="result-label" id="resultado-titulo">Pontuação de prioridade</h2>
+          <p class="score" aria-live="polite" aria-atomic="true"><span class="score-number" id="pontuacao">50,00</span><span class="score-unit">/ 100</span></p>
+          <div class="meter" aria-hidden="true"><span id="barra-pontuacao"></span></div>
+          <p class="result-note">Esta é uma pontuação heurística para ordenar a revisão. Não é CVSS nem uma probabilidade.</p>
+
+          <h3 class="breakdown-title">De onde vem a pontuação</h3>
+          <p class="breakdown-intro">Cada parcela mostra sua contribuição em pontos.</p>
+          <dl>
+            <div class="breakdown-row"><dt>Criticidade <span>(30%)</span></dt><dd><span id="parcela-criticidade">15,00</span> <span class="points">pts</span></dd></div>
+            <div class="breakdown-row"><dt>Complexidade <span>(25%)</span></dt><dd><span id="parcela-complexidade">12,50</span> <span class="points">pts</span></dd></div>
+            <div class="breakdown-row"><dt>Cobertura anterior <span>(30%)</span></dt><dd><span id="parcela-cobertura">15,00</span> <span class="points">pts</span></dd></div>
+            <div class="breakdown-row"><dt>Custo <span>(15%)</span></dt><dd><span id="parcela-custo">7,50</span> <span class="points">pts</span></dd></div>
+          </dl>
+        </aside>
+      </div>
+
+      <section class="explanation" aria-labelledby="calculo-titulo">
+        <h2 id="calculo-titulo">Como é calculada</h2>
+        <p>Criticidade e complexidade aumentam a pontuação. Cobertura anterior e custo entram de forma inversa.
+          <span class="formula">0,30 × criticidade + 0,25 × complexidade + 0,30 × (100 − cobertura anterior) + 0,15 × (100 − custo)</span>
+        </p>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    "use strict";
+
+    const fatores = ["criticidade", "complexidade", "cobertura", "custo"];
+    const controles = Object.fromEntries(fatores.map(id => [id, document.getElementById(id)]));
+    const formato = new Intl.NumberFormat("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+    function atualizar() {
+      const criticidade = Number(controles.criticidade.value);
+      const complexidade = Number(controles.complexidade.value);
+      const cobertura = Number(controles.cobertura.value);
+      const custo = Number(controles.custo.value);
+      const parcelas = {
+        criticidade: 0.30 * criticidade,
+        complexidade: 0.25 * complexidade,
+        cobertura: 0.30 * (100 - cobertura),
+        custo: 0.15 * (100 - custo)
+      };
+      const total = parcelas.criticidade + parcelas.complexidade + parcelas.cobertura + parcelas.custo;
+
+      for (const id of fatores) {
+        document.getElementById("valor-" + id).textContent = controles[id].value;
+        document.getElementById("parcela-" + id).textContent = formato.format(parcelas[id]);
+      }
+      document.getElementById("pontuacao").textContent = formato.format(total);
+      document.getElementById("barra-pontuacao").style.width = total + "%";
+    }
+
+    for (const controle of Object.values(controles)) {
+      controle.addEventListener("input", atualizar);
+    }
+    atualizar();
+  </script>
+</body>
+</html>

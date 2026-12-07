@@ -1,4 +1,12 @@
-# Hermes Review Ledger V1 (1.0.3)
+# ANACONDA
+
+Harness pessoal de auditoria defensiva em Python. Planeje a revisão de um commit Git,
+confira citações no código e registre decisões no SQLite do Hermes Review Ledger.
+Para começar, execute `python harness.py --help` na raiz. [Guia de uso](docs/anaconda.md)
+
+[Arquitetura e roadmap](docs/arquitetura-anaconda.md) · [Simulador de prioridade](docs/simulador-anaconda.html)
+
+## Hermes Review Ledger V1 (1.0.3)
 
 <p align="center">
   <img src="docs/assets/ledger-pixel.gif" width="640" height="360" alt="Ledger, a green-haired, purple-suited pixel character, laughing and holding a playing card. Silent animation." />

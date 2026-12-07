@@ -1,0 +1,24 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["summary", "limitations", "findings"],
+  "properties": {
+    "summary": {"type": "string"},
+    "limitations": {"type": "array", "items": {"type": "string"}},
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["path", "line", "quote", "observation", "recommendation"],
+        "properties": {
+          "path": {"type": "string"},
+          "line": {"type": "integer"},
+          "quote": {"type": "string"},
+          "observation": {"type": "string"},
+          "recommendation": {"type": "string"}
+        }
+      }
+    }
+  }
+}

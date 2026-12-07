@@ -70,11 +70,12 @@ class AnacondaTests(unittest.TestCase):
             "assert 'findings' in schema['properties']\n"
             "pathlib.Path(args[args.index('-o')+1]).write_bytes(" +
             repr(json.dumps(self.answer).encode()) + ")\n"
-            "print(json.dumps({'type': 'turn.completed'}))\n", encoding="utf-8")
+            "print(json.dumps({'type': 'turn.completed', 'usage': {'input_tokens': 55}}))\n", encoding="utf-8")
         with patch.object(codex, "executable", return_value=[sys.executable, str(program)]):
             code, output, error = self.run_cli(self.args + ["--blue"])
         self.assertEqual(code, 0, error)
         report = json.loads(output)
+        self.assertEqual(report["provider_usage"], {"input_tokens": 55})
         self.assertEqual(report["coverage"]["submitted"], ["a.py"])
         self.assertEqual(report["findings"][0]["quote"], self.line)
         self.assertEqual(len(report["commit"]), 40)
@@ -82,6 +83,53 @@ class AnacondaTests(unittest.TestCase):
             code, saved, error = self.run_cli(["--report", report["audit_id"], "--ledger-dir", str(self.data)])
         self.assertEqual(code, 0, error)
         self.assertEqual(json.loads(saved), report)
+        finding_id = report["findings"][0]["finding_id"]
+        ledger_args = ["--ledger-dir", str(self.data)]
+        code, decision, error = self.run_cli(["--transition", finding_id, "--to", "UNDER_REVIEW",
+                                              "--note", "Conferir contrato da função.", *ledger_args])
+        self.assertEqual(code, 0, error)
+        self.assertEqual(json.loads(decision)["state"], "UNDER_REVIEW")
+        code, state, error = self.run_cli(["--status", finding_id, *ledger_args])
+        self.assertEqual(code, 0, error)
+        self.assertEqual(json.loads(state), json.loads(decision))
+        code, document, error = self.run_cli(["--report", report["audit_id"], "--format", "markdown", *ledger_args])
+        self.assertEqual(code, 0, error)
+        self.assertIn("ANACONDA", document)
+        with patch.object(cli, "review", side_effect=AssertionError):
+            code, result, error = self.run_cli(self.args + ["--plan"])
+        self.assertEqual(code, 0, error)
+        self.assertEqual(json.loads(result)["planning"]["modules"][0]["previous_coverage"], 1)
+        code, comparison, error = self.run_cli(self.args + ["--compare", report["audit_id"]])
+        self.assertEqual(code, 0, error)
+        self.assertEqual(json.loads(comparison)["findings"][0]["status"], "same_line")
+        subprocess.run(["git", "-C", str(self.repo), "rm", "-q", "a.py"], check=True)
+        subprocess.run(["git", "-C", str(self.repo), "-c", "user.name=Fixture",
+                        "-c", "user.email=fixture@example.invalid", "-c", "commit.gpgsign=false",
+                        "-c", "core.hooksPath=", "commit", "-qm", "remove fixture"], check=True)
+        code, comparison, error = self.run_cli(self.args + ["--compare", report["audit_id"]])
+        self.assertEqual(code, 0, error)
+        self.assertEqual(json.loads(comparison)["findings"][0]["status"], "out_of_coverage")
+
+    def test_offline_plan_does_not_send_or_initialize_a_profile(self):
+        self.git_fixture()
+        with patch.object(cli, "review", side_effect=AssertionError):
+            code, result, error = self.run_cli(self.args + ["--plan"])
+        self.assertEqual(code, 0, error)
+        self.assertFalse(self.data.exists())
+        plan = json.loads(result)
+        self.assertEqual(plan["selected"], ["a.py"])
+        self.assertNotIn(self.line, result)
+        self.assertLessEqual(plan["planning"]["prompt_reserve_bytes"], plan["planning"]["budget_tokens"])
+
+    def test_nested_repo_argument_cannot_expand_scope_to_parent(self):
+        self.git_fixture()
+        nested = self.repo / "nested"
+        nested.mkdir()
+        with patch.object(cli, "review", side_effect=AssertionError):
+            code, _, error = self.run_cli(["--repo", str(nested), "--scope", ".", "--plan",
+                                          "--authorized", "--ledger-dir", str(self.data)])
+        self.assertNotEqual(code, 0)
+        self.assertIn("--repo", error)
 
     def test_invalid_evidence_blocks_entire_report(self):
         self.git_fixture()
@@ -89,7 +137,7 @@ class AnacondaTests(unittest.TestCase):
                           {"quote": "fabricated"}, {"quote": "\n"}, {"line": 0}):
             with self.subTest(overrides=overrides):
                 response = {**self.answer, "findings": [{**self.finding, **overrides}]}
-                with patch.object(cli, "review", return_value=response), patch.object(cli, "save") as save:
+                with patch.object(cli, "review", return_value=(response, None)), patch.object(cli, "save") as save:
                     code, _, _ = self.run_cli(self.args)
                 self.assertNotEqual(code, 0)
                 save.assert_not_called()

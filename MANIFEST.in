@@ -1,4 +1,7 @@
 include plugin.yaml __init__.py README.md setup.py
+include harness.py anaconda_harness/schema.json
+include docs/simulador-anaconda.html
+recursive-include benchmarks *.py *.json
 recursive-include review_ledger/migrations *.sql
 recursive-include review_ledger/prompts *.md
 recursive-include skills *.md

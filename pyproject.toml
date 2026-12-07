@@ -15,12 +15,14 @@ test = ["pytest>=8.4,<9", "build>=1.2,<2", "setuptools>=75,<82"]
 
 [project.scripts]
 hermes-review-ledger = "review_ledger.installer:main"
+anaconda-audit = "anaconda_harness.cli:main"
 
 [tool.setuptools.packages.find]
-include = ["review_ledger*"]
+include = ["review_ledger*", "anaconda_harness*"]
 
 [tool.setuptools.package-data]
 review_ledger = ["migrations/*.sql", "resources/*.md", "prompts/*.md"]
+anaconda_harness = ["schema.json"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

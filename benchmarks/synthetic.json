@@ -1,0 +1,45 @@
+{
+  "metadata": {
+    "synthetic": true,
+    "notice": "Synthetic, manually invented example only. These are not outputs or performance results from Codex, Claude, or any model."
+  },
+  "cases": {
+    "count_once": {
+      "source": "count = len(items) + len(items)",
+      "invariant": "The count equals len(items), counted once.",
+      "expected_findings": ["duplicate-count"]
+    },
+    "addition": {
+      "source": "total = a - b",
+      "invariant": "The total equals a + b.",
+      "expected_findings": ["incorrect-sum"]
+    },
+    "correct_addition": {
+      "source": "total = a + b",
+      "invariant": "The total equals a + b.",
+      "expected_findings": []
+    }
+  },
+  "groups": {
+    "codex_without_harness": {
+      "count_once": ["duplicate-count"],
+      "addition": [],
+      "correct_addition": ["unnecessary-warning"]
+    },
+    "codex_with_harness": {
+      "count_once": ["duplicate-count"],
+      "addition": [],
+      "correct_addition": ["unnecessary-warning"]
+    },
+    "claude_without_harness": {
+      "count_once": ["duplicate-count"],
+      "addition": [],
+      "correct_addition": ["unnecessary-warning"]
+    },
+    "claude_with_harness": {
+      "count_once": ["duplicate-count"],
+      "addition": [],
+      "correct_addition": ["unnecessary-warning"]
+    }
+  }
+}
