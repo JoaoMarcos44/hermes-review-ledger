@@ -4,6 +4,22 @@ Harness de revisão defensiva para repositórios Git autorizados. O operador esc
 
 ## Começar pelo plano offline
 
+Para instalar o comando a partir deste checkout, execute `python -m pip install .`
+no ambiente Python que deseja usar. Com a pasta de scripts desse ambiente no PATH,
+digite `anaconda` em qualquer diretório para abrir o prompt com a cobra. Também
+é possível iniciar a sessão com `python harness.py` na raiz do checkout.
+
+```text
+/repo C:\lab\meu-projeto
+/escopo src
+/plano
+/sair
+```
+
+Use `/ajuda` para listar os comandos. `/plano` faz a seleção local. `/auditar`
+mostra o destino e pede confirmação antes de enviar código ao modelo.
+`anaconda --help` lista as opções para uso em scripts.
+
 Abra o PowerShell na pasta `ANACONDA`. O uso direto pelo checkout requer Python 3.12 a 3.14 e Git. A revisão online também requer o Codex CLI oficial no PATH, com login já feito pelo operador. No Windows o adaptador usa `codex.exe`.
 
 ```powershell

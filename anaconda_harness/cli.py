@@ -20,6 +20,9 @@ from .snapshot import capture
 from .workflow import prior_coverage, status, transition
 
 
+DEFAULT_MODEL = "gpt-6.2-astra"
+
+
 @contextmanager
 def audit_lock(data_dir: Path):
     """One live provider invocation per ledger directory; the OS releases on exit."""
@@ -110,7 +113,16 @@ def _repository_action(args):
 
 
 def main(argv=None) -> int:
-    parser = argparse.ArgumentParser(prog="anaconda-audit", description="ANACONDA · auditoria estática local-first")
+    if argv is None:
+        argv = sys.argv[1:]
+    if not argv:
+        from .terminal import session
+        return session()
+
+    parser = argparse.ArgumentParser(
+        prog="anaconda",
+        description="ANACONDA · auditoria estática. Execute anaconda sem argumentos para abrir o terminal interativo.",
+    )
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--repo", type=Path, help="repositório Git autorizado")
     mode.add_argument("--report", metavar="AUDIT_ID", help="recuperar relatório salvo")
@@ -120,7 +132,7 @@ def main(argv=None) -> int:
     action.add_argument("--plan", action="store_true", help="planejar em modo offline")
     action.add_argument("--compare", metavar="AUDIT_ID", help="conferir citações salvas contra HEAD")
     parser.add_argument("--scope", help="arquivo ou diretório relativo ao repositório em HEAD")
-    parser.add_argument("--model", default="gpt-6.2-astra", help="modelo solicitado ao Codex")
+    parser.add_argument("--model", default=DEFAULT_MODEL, help="modelo solicitado ao Codex")
     parser.add_argument("--budget-tokens", type=int, default=32_000,
                         help="reserva do prompt local, uma unidade por byte UTF-8 (padrão 32000)")
     parser.add_argument("--blue", action="store_true", help="solicitar o programa oficial Daybreak Blue")

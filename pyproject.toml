@@ -15,6 +15,7 @@ test = ["pytest>=8.4,<9", "build>=1.2,<2", "setuptools>=75,<82"]
 
 [project.scripts]
 hermes-review-ledger = "review_ledger.installer:main"
+anaconda = "anaconda_harness.cli:main"
 anaconda-audit = "anaconda_harness.cli:main"
 
 [tool.setuptools.packages.find]

@@ -2,7 +2,8 @@
 
 Harness pessoal de auditoria defensiva em Python. Planeje a revisão de um commit Git,
 confira citações no código e registre decisões no SQLite do Hermes Review Ledger.
-Para começar, execute `python harness.py --help` na raiz. [Guia de uso](docs/anaconda.md)
+Digite `anaconda` para abrir uma sessão no terminal. Dentro dela, `/ajuda`
+mostra os comandos. [Instalação e guia de uso](docs/anaconda.md)
 
 [Arquitetura e roadmap](docs/arquitetura-anaconda.md) · [Simulador de prioridade](docs/simulador-anaconda.html)
 

@@ -15,6 +15,18 @@ from anaconda_harness import cli, codex
 
 
 class AnacondaTests(unittest.TestCase):
+    def test_script_and_module_enter_session_without_options(self):
+        root = Path(__file__).resolve().parents[1]
+        for entry in (["harness.py"], ["-m", "anaconda_harness"]):
+            with self.subTest(entry=entry):
+                completed = subprocess.run(
+                    [sys.executable, "-B", *entry], cwd=root, input="/sair\n",
+                    capture_output=True, text=True, timeout=10,
+                )
+                self.assertEqual(completed.returncode, 0, completed.stderr)
+                self.assertIn("ANACONDA", completed.stdout.upper())
+                self.assertIn("/ajuda", completed.stdout.lower())
+
     def setUp(self):
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
